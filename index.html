@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MPI Interaksi Sosial - Ruang Murid</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:100%;height:100%;overflow:hidden;background:#0B1B2E;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;touch-action:manipulation}
+#st{position:absolute;left:50%;top:50%;width:1280px;height:720px;transform-origin:center;background:#F4F7FB;color:#12263F;overflow:hidden}
+#hd{height:64px;background:#12263F;color:#fff;display:flex;align-items:center;justify-content:space-between;padding:0 40px;font-size:24px;font-weight:700}
+#hd span{font-weight:400;font-size:22px}
+#pb{height:8px;background:#C9D5E4}#bar{height:8px;background:#0B8A7A;width:0;transition:width .3s}
+#c{position:absolute;top:72px;left:0;right:0;bottom:84px;padding:20px 48px;overflow:hidden}
+#ft{position:absolute;left:0;right:0;bottom:0;height:84px;background:#fff;border-top:2px solid #C9D5E4;display:flex;align-items:center;justify-content:space-between;padding:0 40px}
+#hint{font-size:20px;color:#5A3A00;font-weight:600}
+button{font:inherit;cursor:pointer;touch-action:manipulation}
+button:focus-visible{outline:4px solid #E8A200;outline-offset:2px}
+.nav{min-width:170px;height:56px;border:0;border-radius:12px;background:#12263F;color:#fff;font-size:24px;font-weight:700}
+.nav:disabled{background:#B8C2CF;color:#44505E;cursor:not-allowed}
+h1{font-size:46px;line-height:1.2}h2{font-size:30px;line-height:1.3;margin:6px 0 14px}h3{font-size:26px;margin-bottom:8px;color:#0A5C52}
+.lead{font-size:23px;line-height:1.45;margin-bottom:10px}p{font-size:23px;line-height:1.45}
+.opts{display:grid;gap:10px}
+.opt{display:flex;align-items:center;gap:16px;text-align:left;min-height:62px;padding:8px 18px;border:3px solid #12263F;border-radius:12px;background:#fff;color:#12263F;font-size:23px}
+.opt b{flex:none;width:38px;height:38px;border-radius:50%;background:#12263F;color:#fff;display:grid;place-items:center}
+.opt.ok,.mc.ok,.sl.ok{background:#E1F4E6;border-color:#176B35}.opt.bad{background:#FBE4E4;border-color:#9B1C1C;color:#5E1010}.opt:disabled:not(.ok):not(.bad){opacity:.6}
+.fb{display:none;margin-top:12px;padding:12px 18px;border-radius:12px;font-size:22px;line-height:1.4;border-left:10px solid}
+.fb.show{display:block}.fb.ok{background:#E1F4E6;border-color:#176B35;color:#0E3F1F}.fb.bad{background:#FBE4E4;border-color:#9B1C1C;color:#5E1010}.fb.inf{background:#FFF3D6;border-color:#B07000;color:#4A3000}
+.tabs{display:grid;gap:12px;margin:8px 0 14px}
+.tab{min-height:84px;border:3px solid #0A5C52;border-radius:14px;background:#fff;color:#0A5C52;font-size:22px;font-weight:700;padding:6px}
+.tab i{display:block;font-style:normal;font-size:30px}.tab.on{background:#0A5C52;color:#fff}.tab.seen:not(.on){background:#DDF1EE}
+.panel{min-height:150px;padding:16px 22px;background:#fff;border:3px solid #C9D5E4;border-radius:14px}
+.cnt{margin-top:8px;font-size:20px;color:#44505E}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:40px}
+.mc,.sl{min-height:64px;margin-bottom:10px;padding:8px 16px;border:3px solid #12263F;border-radius:12px;background:#fff;color:#12263F;font-size:21px;line-height:1.3;text-align:left;width:100%;display:block}
+.mc.sel{background:#FFE9A8;border-color:#B07000}.mc:disabled{opacity:1}
+.sl{border-style:dashed;border-color:#6B7A8C;color:#44505E;min-height:78px}.sl.ok{border-style:solid;color:#0E3F1F}
+.cap{font-size:20px;font-weight:700;margin-bottom:8px;color:#44505E}
+.cover{display:grid;grid-template-columns:1fr 360px;gap:30px;align-items:center;height:100%}
+.goal{margin:18px 0;padding:14px 20px;background:#fff;border-left:10px solid #0B8A7A;border-radius:10px;font-size:24px}
+.rc{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin:12px 0}
+.rc div{background:#fff;border:3px solid #C9D5E4;border-radius:12px;padding:12px 16px;font-size:21px;line-height:1.35}.rc b{display:block;font-size:24px;color:#0A5C52}
+.sm{display:flex;gap:10px;flex-wrap:wrap;margin-top:8px}.sm button{min-height:52px;padding:0 18px;border:3px solid #12263F;border-radius:12px;background:#fff;font-size:21px;font-weight:700}
+@media (prefers-reduced-motion:no-preference){.shake{animation:sh .35s}@keyframes sh{25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}}
+</style>
+</head>
+<body>
+<div id="st">
+<div id="hd"><div id="ttl"></div><span id="pg"></span></div>
+<div id="pb"><div id="bar"></div></div>
+<div id="c"></div>
+<div id="ft"><button class="nav" id="back">◀ Kembali</button><div id="hint"></div><button class="nav" id="next">Lanjut ▶</button></div>
+</div>
+<script>
+var S=[
+{y:'info',t:'Selamat Datang'},
+{y:'choice',t:'Pemanasan',q:'Situasi mana yang paling tepat disebut interaksi sosial?',o:[
+['Rina berjalan sendirian sambil mendengarkan musik.',0,'Rina beraktivitas sendiri. Tidak ada pihak lain yang bereaksi kepadanya.'],
+['Dua siswa berdiskusi tugas dan saling menanggapi pendapat.',1,'Ada dua pihak yang saling bertindak dan bereaksi. Itulah hubungan timbal balik yang saling memengaruhi.'],
+['Pak Tani menanam padi di sawahnya.',0,'Ini pekerjaan individu. Tidak ada tanggapan balik dari pihak lain.'],
+['Bayu membaca buku di perpustakaan tanpa berhubungan dengan siapa pun.',0,'Membaca adalah aktivitas sendiri. Tidak ada pihak yang saling merespons.']]},
+{y:'explore',t:'Pengertian Interaksi Sosial',intro:'Interaksi sosial adalah hubungan timbal balik antarindividu, individu dengan kelompok, atau kelompok dengan kelompok yang saling memengaruhi. Ketuk tiap kartu kata kunci.',p:[
+['🔁','Timbal balik','Tindakan satu pihak mendapat tanggapan dari pihak lain. Contoh: menyapa lalu dibalas sapaan.'],
+['🤝','Saling memengaruhi','Tindakan dan tanggapan itu mengubah sikap, perasaan, atau perilaku kedua pihak. Contoh: setelah berdiskusi, pendapat Dina berubah.'],
+['👥','Pelaku','Pelakunya bisa individu dengan individu, individu dengan kelompok, atau kelompok dengan kelompok.']]},
+{y:'choice',t:'Uji Pengertian',q:'Benar atau salah? Dina menyapa Eka, tetapi Eka tidak menjawab dan tidak bereaksi sama sekali. Sudah terjadi interaksi sosial.',o:[
+['Benar',0,'Belum. Tindakan Dina hanya satu arah. Interaksi sosial mensyaratkan adanya tanggapan balik.'],
+['Salah',1,'Tepat. Tanpa tanggapan dari Eka, tidak ada hubungan timbal balik, sehingga belum terjadi interaksi sosial.']]},
+{y:'match',t:'Bentuk Interaksi Sosial',intro:'Jodohkan bentuk interaksi dengan contohnya. Ketuk bentuk di kiri, lalu contoh di kanan.',ord:[2,0,1],p:[
+['Individu dengan individu','Dua teman mengerjakan soal dan saling menjelaskan.','Pelaku kedua pihak sama-sama perorangan.','Cari contoh yang hanya melibatkan dua orang.'],
+['Individu dengan kelompok','Ketua OSIS memaparkan program dan ditanggapi para anggota.','Satu orang berinteraksi dengan banyak anggota sebagai kelompok.','Cari contoh satu orang berhadapan dengan banyak orang.'],
+['Kelompok dengan kelompok','Tim futsal X-A bertanding sportif melawan tim X-B.','Dua kelompok berhadapan sebagai kesatuan.','Cari contoh dua tim atau dua kelompok.']]},
+{y:'explore',t:'Syarat 1: Kontak Sosial',intro:'Kontak sosial adalah hubungan awal antarpihak. Bisa langsung atau melalui perantara. Buka keempat jenisnya.',p:[
+['🗣️','Primer','Kontak langsung, tatap muka. Contoh: berbincang di kantin.'],
+['📱','Sekunder','Kontak lewat perantara seperti telepon, pesan, surat, atau pihak ketiga. Tidak harus bertemu.'],
+['😊','Positif','Kontak yang mengarah pada kerja sama. Contoh: mengajak belajar bersama.'],
+['😠','Negatif','Kontak yang mengarah pada pertentangan atau konflik. Contoh: saling mengejek lalu bertengkar.']]},
+{y:'choice',t:'Kasus Kontak Sosial',q:'Raka mengirim pesan WhatsApp untuk mengajak Salsa belajar bersama. Kontak sosial tersebut adalah...',o:[
+['Primer dan positif',0,'Belum. Raka dan Salsa tidak bertemu langsung, jadi bukan primer.'],
+['Sekunder dan positif',1,'Tepat. Pesan adalah perantara (sekunder), dan ajakan belajar mengarah pada kerja sama (positif).'],
+['Sekunder dan negatif',0,'Sekunder sudah benar, tetapi ajakan belajar bersama mengarah pada kerja sama, bukan konflik.'],
+['Primer dan negatif',0,'Keduanya keliru. Tidak ada tatap muka dan isi pesannya tidak mengarah ke konflik.']]},
+{y:'order',t:'Syarat 2: Komunikasi',intro:'Komunikasi adalah penyampaian dan penafsiran pesan. Ketuk tahap sesuai urutan yang benar, mulai dari langkah pertama.',ord:[2,0,3,1],p:[
+['Pengirim menyusun pesan','Komunikator mengubah gagasannya menjadi pesan.'],
+['Pesan disampaikan','Pesan dikirim lewat media: lisan, tulisan, atau isyarat.'],
+['Penerima menafsirkan pesan','Komunikan memahami pesan menurut pengetahuannya.'],
+['Penerima memberi tanggapan','Umpan balik inilah yang membuat hubungan menjadi timbal balik.']]},
+{y:'choice',t:'Studi Kasus: Syarat Terpenuhi?',q:'Dua penumpang duduk bersebelahan di bus selama satu jam. Tidak saling menyapa atau melirik, masing-masing menatap ponsel. Kesimpulan yang tepat?',o:[
+['Terjadi interaksi karena mereka berdekatan.',0,'Berdekatan secara fisik belum cukup. Harus ada kontak dan komunikasi.'],
+['Belum terjadi interaksi karena kontak dan komunikasi belum ada.',1,'Tepat. Interaksi sosial memerlukan kontak sosial dan komunikasi sekaligus. Keduanya belum terjadi.'],
+['Terjadi interaksi karena naik bus yang sama.',0,'Naik bus yang sama hanya kebetulan satu tempat. Tidak ada hubungan timbal balik.'],
+['Terjadi interaksi negatif karena saling diam.',0,'Diam tanpa saling merespons bukan kontak negatif. Konflik pun memerlukan hubungan antarpihak.']]},
+{y:'explore',t:'Faktor Interaksi Sosial',intro:'Beberapa faktor mendorong orang berinteraksi. Buka keempat faktor berikut.',p:[
+['🪞','Imitasi','Meniru sikap atau tindakan orang lain. Contoh: adik meniru cara kakak mengikat tali sepatu.'],
+['💬','Sugesti','Menerima pandangan atau pengaruh orang lain tanpa berpikir kritis. Contoh: mudah percaya pada pesan berantai.'],
+['🌟','Identifikasi','Dorongan ingin menjadi sama dengan tokoh yang dikagumi, secara mendalam. Contoh: mencontoh cara berpikir dan nilai seorang tokoh.'],
+['💗','Simpati','Rasa tertarik atau tersentuh pada orang lain. Contoh: menolong teman yang sedang kesulitan.']]},
+{y:'match',t:'Mengenali Faktor',intro:'Jodohkan faktor dengan kasus yang menggambarkannya.',ord:[3,1,0,2],p:[
+['Imitasi','Adik menirukan cara kakak mengikat tali sepatu.','Ia sekadar meniru tindakan yang dilihatnya.','Cari kasus yang hanya meniru perilaku.'],
+['Sugesti','Warga langsung percaya pesan berantai dari tokoh yang dihormati, tanpa memeriksa.','Menerima pengaruh tanpa pertimbangan kritis.','Cari kasus menerima begitu saja tanpa menimbang.'],
+['Identifikasi','Ia mempelajari dan menyerap cara berpikir serta nilai tokoh idolanya.','Ingin menjadi sama dengan tokoh, sampai ke cara berpikir dan nilai.','Cari kasus yang ingin menjadi sama dengan tokoh secara mendalam.'],
+['Simpati','Murid ikut membantu temannya karena tersentuh melihat kesulitannya.','Perasaan tertarik atau tersentuh mendorong tindakan.','Cari kasus yang digerakkan perasaan.']]},
+{y:'choice',t:'Studi Kasus: Faktor',q:'Setelah menonton video seorang influencer, Tia langsung membeli produk yang sama karena percaya begitu saja, tanpa mencari tahu. Faktor yang paling tampak?',o:[
+['Imitasi',0,'Tia memang membeli hal yang sama, tetapi yang menonjol adalah ia percaya begitu saja, bukan sekadar meniru.'],
+['Sugesti',1,'Tepat. Tia menerima pengaruh tanpa pertimbangan kritis.'],
+['Identifikasi',0,'Tidak ada tanda Tia ingin menjadi sama dengan sang influencer secara menyeluruh.'],
+['Simpati',0,'Tidak ada perasaan tersentuh atau kasihan. Dorongannya adalah rasa percaya.']]},
+{y:'choice',t:'Benar atau Salah',q:'Benar atau salah? Imitasi selalu berdampak buruk bagi pelakunya.',o:[
+['Benar',0,'Belum tepat. Imitasi bisa positif, misalnya meniru kebiasaan belajar rajin atau sopan santun.'],
+['Salah',1,'Tepat. Dampak imitasi bergantung pada apa yang ditiru: bisa baik, bisa buruk.']]},
+{y:'choice',t:'Merangkum Konsep',q:'Pernyataan mana yang paling tepat menghubungkan pengertian, syarat, dan faktor interaksi sosial?',o:[
+['Interaksi sosial terjadi bila ada kontak dan komunikasi, dan didorong faktor seperti imitasi, sugesti, identifikasi, dan simpati.',1,'Tepat. Syarat (kontak dan komunikasi) harus ada, sedangkan faktor mendorong orang berinteraksi.'],
+['Interaksi sosial cukup terjadi bila orang berada di tempat yang sama.',0,'Berada di tempat yang sama belum memenuhi syarat kontak dan komunikasi.'],
+['Faktor interaksi sosial adalah kontak dan komunikasi.',0,'Keliru. Kontak dan komunikasi adalah syarat, bukan faktor pendorong.'],
+['Interaksi sosial hanya terjadi antara dua individu.',0,'Keliru. Interaksi juga bisa melibatkan kelompok.']]},
+{y:'end',t:'Rangkuman'}
+];
+var i=0,done=[],pt=[],$=function(s){return document.querySelector(s)};
+function el(t,c,h){var e=document.createElement(t);if(c)e.className=c;if(h)e.innerHTML=h;return e}
+function fit(){var k=Math.min(window.innerWidth/1280,window.innerHeight/720);$('#st').style.transform='translate(-50%,-50%) scale('+k+')'}
+window.addEventListener('resize',fit);fit();
+function fin(m,scored){done[i]=true;if(scored&&pt[i]===undefined)pt[i]=m===0?1:0;upd()}
+function say(fb,k,h){fb.className='fb show '+k;fb.innerHTML=h}
+function upd(){var ok=done[i]||S[i].y=='end';$('#back').disabled=i===0;$('#next').disabled=!ok||i===S.length-1;$('#hint').textContent=ok?'':'Selesaikan kegiatan ini untuk melanjutkan.'}
+function go(n){i=Math.max(0,Math.min(S.length-1,n));render()}
+$('#back').onclick=function(){go(i-1)};$('#next').onclick=function(){go(i+1)};
+function render(){var s=S[i],c=$('#c');if(s.y=='info')done[i]=true;
+$('#ttl').textContent=s.t;$('#pg').textContent='Tahap '+(i+1)+' dari '+S.length;$('#bar').style.width=((i+1)/S.length*100)+'%';
+c.innerHTML='';R[s.y](s,c);upd()}
+var R={};
+R.info=function(s,c){c.innerHTML='<div class="cover"><div><h1>Interaksi Sosial</h1><p style="margin-top:8px;font-weight:700;color:#0A5C52">Fase E / Kelas 10</p><div class="goal"><b>Tujuan:</b> Kamu dapat menjelaskan interaksi sosial dengan tepat, meliputi pengertian, syarat, dan faktornya.</div><p>Belajarlah bertahap. Jawab setiap kegiatan, baca penjelasannya, lalu tekan Lanjut.</p></div><svg viewBox="0 0 360 300" role="img" aria-label="Dua orang saling berinteraksi"><circle cx="70" cy="90" r="38" fill="#0B8A7A"/><rect x="25" y="135" width="90" height="100" rx="40" fill="#0B8A7A"/><circle cx="290" cy="90" r="38" fill="#E8A200"/><rect x="245" y="135" width="90" height="100" rx="40" fill="#E8A200"/><path d="M125 150 H235" stroke="#12263F" stroke-width="8" stroke-linecap="round"/><path d="M225 135 L240 150 L225 165" fill="none" stroke="#12263F" stroke-width="8" stroke-linecap="round"/><path d="M235 200 H125" stroke="#12263F" stroke-width="8" stroke-linecap="round"/><path d="M135 185 L120 200 L135 215" fill="none" stroke="#12263F" stroke-width="8" stroke-linecap="round"/><text x="180" y="130" text-anchor="middle" font-size="26">💬</text></svg></div>'};
+R.choice=function(s,c){var m=0;c.innerHTML='<h2>'+s.q+'</h2><div class="opts"></div><div class="fb"></div>';
+var o=c.querySelector('.opts'),fb=c.querySelector('.fb');
+s.o.forEach(function(t,k){var b=el('button','opt','<b>'+'ABCD'[k]+'</b><span>'+t[0]+'</span>');
+b.onclick=function(){if(b.disabled)return;
+if(t[1]){b.classList.add('ok');o.querySelectorAll('button').forEach(function(x){x.disabled=true});say(fb,'ok','<b>✔ Tepat!</b> '+t[2]);fin(m,1)}
+else{m++;b.classList.add('bad','shake');b.disabled=true;say(fb,'bad','<b>✘ Belum tepat.</b> '+t[2]+' Coba pilihan lain.')}};
+o.appendChild(b)})};
+R.explore=function(s,c){var seen={},n=0,p=s.p;
+c.innerHTML='<p class="lead">'+s.intro+'</p><div class="tabs" style="grid-template-columns:repeat('+p.length+',1fr)"></div><div class="panel"><p>Ketuk kartu di atas untuk membaca penjelasannya.</p></div><p class="cnt"></p>';
+var tb=c.querySelector('.tabs'),pn=c.querySelector('.panel'),ct=c.querySelector('.cnt');
+p.forEach(function(x,k){var b=el('button','tab','<i>'+x[0]+'</i>'+x[1]);
+b.onclick=function(){tb.querySelectorAll('.tab').forEach(function(y){y.classList.remove('on')});b.classList.add('on','seen');
+pn.innerHTML='<h3>'+x[1]+'</h3><p>'+x[2]+'</p>';if(!seen[k]){seen[k]=1;n++}
+ct.textContent='Dibuka '+n+' dari '+p.length+(n==p.length?'. Semua sudah dibaca, silakan lanjut.':'.');if(n==p.length)fin(0,0)};
+tb.appendChild(b)})};
+R.match=function(s,c){var m=0,sel=null,got=0,p=s.p;
+c.innerHTML='<p class="lead">'+s.intro+'</p><div class="two"><div class="L"></div><div class="Rr"></div></div><div class="fb" style="margin-top:4px"></div>';
+var L=c.querySelector('.L'),Rr=c.querySelector('.Rr'),fb=c.querySelector('.fb'),lb=[];
+p.forEach(function(x,k){var b=el('button','mc',x[0]);b.onclick=function(){if(b.disabled)return;lb.forEach(function(y){y.classList.remove('sel')});sel=k;b.classList.add('sel')};lb.push(b);L.appendChild(b)});
+s.ord.forEach(function(k){var b=el('button','mc',p[k][1]);b.onclick=function(){if(b.disabled)return;
+if(sel===null){say(fb,'inf','Pilih dulu salah satu kartu di kolom kiri.');return}
+if(sel===k){lb[k].classList.remove('sel');lb[k].classList.add('ok');b.classList.add('ok');lb[k].disabled=b.disabled=true;sel=null;got++;
+say(fb,'ok','<b>✔ Cocok!</b> '+p[k][2]+(got==p.length?' Semua pasangan benar.':''));if(got==p.length)fin(m,1)}
+else{m++;b.classList.add('shake');lb[sel].classList.remove('sel');say(fb,'bad','<b>✘ Belum cocok.</b> '+p[sel][3]);sel=null}};Rr.appendChild(b)})};
+R.order=function(s,c){var m=0,n=0,p=s.p;
+c.innerHTML='<p class="lead">'+s.intro+'</p><div class="two"><div><div class="cap">Pilih tahap:</div><div class="pool"></div></div><div><div class="cap">Urutan yang benar:</div><div class="sls"></div></div></div><div class="fb" style="margin-top:4px"></div>';
+var pl=c.querySelector('.pool'),sl=c.querySelector('.sls'),fb=c.querySelector('.fb'),slots=[];
+p.forEach(function(x,k){slots.push(sl.appendChild(el('div','sl','Langkah '+(k+1))))});
+s.ord.forEach(function(k){var b=el('button','mc',p[k][0]);b.onclick=function(){if(b.disabled)return;
+if(k===n){b.disabled=true;b.classList.add('ok');slots[n].classList.add('ok');slots[n].innerHTML='<b>'+(n+1)+'. '+p[k][0]+'</b><br>'+p[k][1];n++;
+say(fb,'ok','<b>✔ Urutan tepat!</b> '+p[k][1]+(n==p.length?' Seluruh proses komunikasi sudah tersusun.':''));if(n==p.length)fin(m,1)}
+else{m++;b.classList.add('shake');say(fb,'bad','<b>✘ Belum tepat.</b> Pikirkan: tahap apa yang harus terjadi lebih dulu sebelum “'+p[k][0]+'”?')}};pl.appendChild(b)})};
+R.end=function(s,c){var tot=0,sc=0,miss=[];pt.forEach(function(v,k){tot++;if(v)sc++;else miss.push(k)});var pc=tot?Math.round(sc/tot*100):0;
+c.innerHTML='<h2>Hasil dan Rangkuman</h2><div class="rc"><div><b>Pengertian</b>Hubungan timbal balik antar individu atau kelompok yang saling memengaruhi.</div><div><b>Syarat</b>Kontak sosial (primer atau sekunder, positif atau negatif) dan komunikasi.</div><div><b>Faktor</b>Imitasi, sugesti, identifikasi, dan simpati.</div></div><p><b>'+sc+' dari '+tot+'</b> kegiatan terjawab benar pada percobaan pertama ('+pc+'%). '+(pc>=80?'Pemahamanmu sudah kuat. Kamu siap menjelaskan interaksi sosial dengan tepat.':'Pemahamanmu perlu diperkuat. Tinjau tahap berikut sebelum mencoba lagi.')+'</p><div class="sm"></div>';
+var sm=c.querySelector('.sm');miss.forEach(function(k){var b=el('button','','Tinjau: '+S[k].t);b.onclick=function(){go(k)};sm.appendChild(b)});
+var r=el('button','','↺ Ulangi dari awal');r.onclick=function(){done=[];pt=[];go(0)};sm.appendChild(r)};
+render();
+</script>
+</body>
+</html>
